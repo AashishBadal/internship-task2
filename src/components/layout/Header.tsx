@@ -11,6 +11,8 @@ import {
     Container,
 } from '@mui/material';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
+import AccountCircleIcon from '@mui/icons-material/AccountCircle';
+import Link from 'next/link';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { selectCartItemCount } from '@/store/slices/cartSlice';
 import { setCartOpen } from '@/store/slices/uiSlice';
@@ -50,7 +52,13 @@ const Header: React.FC = () => {
                     <Box sx={{ display: 'flex', gap: 1 }}>
                         <ThemeToggle />
 
-                        <IconButton color="inherit" onClick={handleCartClick}>
+                        <Link href="/profile" passHref style={{ color: 'inherit' }}>
+                            <IconButton color="inherit" aria-label="user profile">
+                                <AccountCircleIcon />
+                            </IconButton>
+                        </Link>
+
+                        <IconButton color="inherit" onClick={handleCartClick} aria-label="shopping cart">
                             <Badge badgeContent={cartItemCount} color="error">
                                 <ShoppingCartIcon />
                             </Badge>
