@@ -1,36 +1,198 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Hooks and State Management Demo
 
-## Getting Started
+A comprehensive Next.js application demonstrating React Hooks, Redux Toolkit state management, and clean architecture patterns.
 
-First, run the development server:
+## 🎯 Features
+
+### Custom Hooks Library
+- **useDebounce** - Debounced values for search optimization
+- **useLocalStorage** - Persistent state with localStorage sync
+- **useFetch** - Data fetching with loading/error states
+- **useToggle** - Boolean state management
+- **useWindowSize** - Responsive design utilities
+- **useIntersectionObserver** - Lazy loading and viewport detection
+
+### Redux State Management
+- **Products** - Catalog with filters and memoized selectors
+- **Cart** - Shopping cart with mutations and calculations
+- **User** - Authentication and profile management  
+- **UI** - Global UI state (theme, notifications, modals)
+
+### Performance Optimizations
+- React.memo for component memoization
+- useMemo for expensive computations
+- useCallback for stable function references
+- Memoized Redux selectors
+
+### Architecture Highlights
+- No prop drilling (Redux + hooks)
+- Separation of concerns
+- Reusable custom hooks
+- TypeScript throughout
+- Clean component structure
+
+## 🚀 Getting Started
 
 ```bash
+# Install dependencies
+npm install
+
+# Run development server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+
+# Build for production
+npm run build
+
+# Start production server
+npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Visit [http://localhost:3000](http://localhost:3000) to see the app.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 📁 Project Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+my-app/
+├── src/
+│   ├── app/              # Next.js App Router pages
+│   │   ├── layout.tsx    # Root layout with providers
+│   │   ├── page.tsx      # Shopping platform home
+│   │   └── profile/      # User profile page
+│   │  
+│   ├── components/       # React components
+│   │   ├── cart/         # Shopping cart components
+│   │   ├── layout/       # Header, footer, etc.
+│   │   ├── products/     # Product catalog components
+│   │   ├── providers/    # Theme and store providers
+│   │   ├── ui/           # Shared UI components
+│   │   └── user/         # User-related components
+│   │
+│   ├── hooks/            # Custom React hooks
+│   │   ├── useDebounce.ts
+│   │   ├── useLocalStorage.ts
+│   │   ├── useFetch.ts
+│   │   ├── useToggle.ts
+│   │   ├── useWindowSize.ts
+│   │   └── useIntersectionObserver.ts
+│   │
+│   ├── store/            # Redux store
+│   │   ├── slices/       # Redux slices
+│   │   │   ├── cartSlice.ts
+│   │   │   ├── productsSlice.ts
+│   │   │   ├── uiSlice.ts
+│   │   │   └── userSlice.ts
+│   │   ├── store.ts      # Store configuration
+│   │   ├── hooks.ts      # Typed Redux hooks
+│   │   └── StoreProvider.tsx
+│   │
+│   ├── types/            # TypeScript definitions
+│   │   └── index.ts
+│   │
+│   └── lib/              # Utilities and data
+│       └── data/
+│           └── products.ts
+│
+└── package.json
+```
 
-## Learn More
+## 💡 Hook Usage Examples
 
-To learn more about Next.js, take a look at the following resources:
+### useDebounce
+```typescript
+const [searchTerm, setSearchTerm] = useState('');
+const debouncedSearch = useDebounce(searchTerm, 300);
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+useEffect(() => {
+  // API call with debounced value
+  fetchResults(debouncedSearch);
+}, [debouncedSearch]);
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### useLocalStorage
+```typescript
+const [theme, setTheme] = useLocalStorage('theme', 'light');
 
-## Deploy on Vercel
+// Automatically syncs with localStorage
+setTheme('dark');
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### useToggle
+```typescript
+const [isOpen, { toggle, setTrue, setFalse }] = useToggle(false);
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+<Button onClick={toggle}>Toggle Modal</Button>
+<Modal open={isOpen} onClose={setFalse} />
+```
+
+## 🔧 Redux Patterns
+
+### Memoized Selectors
+```typescript
+export const selectFilteredProducts = createSelector(
+  [selectProducts, selectFilters],
+  (products, filters) => {
+    return products.filter(product => {
+      // Filtering logic
+    });
+  }
+);
+```
+
+### Typed Hooks
+```typescript
+// Instead of useDispatch and useSelector
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+
+const dispatch = useAppDispatch();
+const cart = useAppSelector(selectCartItems);
+```
+
+## 🎨 Key Components
+
+- **ProductList** - Grid of products with sorting and filtering
+- **ProductFilters** - Search and filter controls with useDebounce
+- **ShoppingCart** - Drawer with cart items and totals
+- **UserProfile** - Form with useReducer for complex state
+- **Header** - App bar with cart badge and theme toggle
+
+## 🏗️ Architecture Decisions
+
+### Why Redux?
+- Centralized state for cart, products, and user
+- Dev tools for debugging
+- Memoized selectors for performance
+- Predictable state updates
+
+### Why Custom Hooks?
+- Reusable logic across components
+- Cleaner component code
+- Easier testing
+- Better separation of concerns
+
+### No Prop Drilling
+All shared state accessed via:
+- Redux hooks (useAppSelector/useAppDispatch)
+- Custom hooks (useLocalStorage, etc.)
+- Context providers (Theme)
+
+## 📚 Learning Resources
+
+- [React Hooks Documentation](https://react.dev/reference/react)
+- [Redux Toolkit](https://redux-toolkit.js.org/)
+- [Next.js App Router](https://nextjs.org/docs)
+- [Material-UI](https://mui.com/)
+
+## 🎓 Concepts Demonstrated
+
+1. **useState** - Local component state
+2. **useEffect** - Side effects and cleanup
+3. **useReducer** - Complex state logic (UserProfile)
+4. **useMemo** - Memoized values (sorted products)
+5. **useCallback** - Memoized callbacks (event handlers)
+6. **Custom Hooks** - Reusable stateful logic
+7. **Redux** - Global state management
+8. **TypeScript** - Type safety throughout
+
+## 📝 License
+
+MIT

@@ -1,66 +1,70 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+'use client';
 
+import { useEffect } from 'react';
+import { Container, Box, Snackbar, Alert } from '@mui/material';
+import Header from '@/components/layout/Header';
+import ProductFilters from '@/components/products/ProductFilters';
+import ProductList from '@/components/products/ProductList';
+import ShoppingCart from '@/components/cart/ShoppingCart';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { setProducts } from '@/store/slices/productsSlice';
+import { hideNotification } from '@/store/slices/uiSlice';
+import { mockProducts } from '@/lib/data/products';
+
+/**
+ * Home Page - Shopping Platform
+ * Demonstrates Redux state management with products and cart
+ * Uses custom hooks and memoized selectors
+ */
 export default function Home() {
-  return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.tsx file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
+    const dispatch = useAppDispatch();
+    const notification = useAppSelector((state) => state.ui.notification);
+
+    // Load mock products on mount
+    useEffect(() => {
+        dispatch(setProducts(mockProducts));
+    }, [dispatch]);
+
+    const handleCloseNotification = () => {
+        dispatch(hideNotification());
+    };
+
+    return (
+        <>
+            <Header />
+
+            <Container maxWidth="xl" sx={{ py: 4 }}>
+                <Box sx={{ display: 'flex', gap: 3, flexDirection: { xs: 'column', md: 'row' } }}>
+                    {/* Filters Sidebar */}
+                    <Box sx={{ width: { xs: '100%', md: '280px' }, flexShrink: 0 }}>
+                        <ProductFilters />
+                    </Box>
+
+                    {/* Product List */}
+                    <Box sx={{ flex: 1, minWidth: 0 }}>
+                        <ProductList />
+                    </Box>
+                </Box>
+            </Container>
+
+            {/* Shopping Cart Drawer */}
+            <ShoppingCart />
+
+            {/* Notification Snackbar */}
+            <Snackbar
+                open={!!notification}
+                autoHideDuration={3000}
+                onClose={handleCloseNotification}
+                anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+                <Alert
+                    onClose={handleCloseNotification}
+                    severity={notification?.severity || 'info'}
+                    sx={{ width: '100%' }}
+                >
+                    {notification?.message || ''}
+                </Alert>
+            </Snackbar>
+        </>
+    );
 }
